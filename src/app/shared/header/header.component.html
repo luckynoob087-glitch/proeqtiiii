@@ -1,0 +1,53 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <a routerLink="/home" class="logo">My Restaurant</a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen"
+      aria-label="Toggle navigation"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="nav-links" [class.open]="isMenuOpen">
+      <a
+        routerLink="/home"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+        (click)="closeMenu()"
+        >Home</a
+      >
+      <a routerLink="/products" routerLinkActive="active" class="nav-link" (click)="closeMenu()"
+        >Menu</a
+      >
+      <a routerLink="/about" routerLinkActive="active" class="nav-link" (click)="closeMenu()"
+        >About Us</a
+      >
+      <a routerLink="/cart" routerLinkActive="active" class="nav-link" (click)="closeMenu()"
+        >Cart</a
+      >
+
+      @if (authService.isLoggedIn$ | async) {
+        <span class="nav-user">Account</span>
+        <button type="button" (click)="logout()" class="nav-link nav-logout">Logout</button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active" class="nav-link" (click)="closeMenu()"
+          >Sign In</a
+        >
+        <a
+          routerLink="/register"
+          routerLinkActive="active"
+          class="nav-link nav-btn"
+          (click)="closeMenu()"
+          >Sign Up</a
+        >
+      }
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,216 @@
+<div class="cart-page">
+  <app-header />
+
+  @if (message) {
+    <div class="success-message">
+      {{ message }}
+    </div>
+  }
+
+  <!-- Main Content -->
+  <div class="container">
+    <h1>Your Cart</h1>
+
+    <!-- Error Message -->
+    @if (errorMessage) {
+      <div class="error-message">
+        <p>{{ errorMessage }}</p>
+        <button (click)="loadBasketItems()" class="btn-retry">Try Again</button>
+      </div>
+    }
+
+    @if (isLoading && !errorMessage) {
+      <div class="loading-state">
+        <p>Loading your cart...</p>
+        <div class="spinner"></div>
+        <p class="loading-hint">This may take a few seconds</p>
+      </div>
+    }
+
+    @if (!isLoading) {
+      <div class="cart-content">
+        @if (basketItems.length === 0) {
+          <div class="empty-cart">
+            <div class="empty-icon"></div>
+            <h2>Your cart is empty</h2>
+            <p>Add some delicious items to get started!</p>
+            <button routerLink="/products" class="btn-continue-shopping">Start Shopping</button>
+          </div>
+        }
+
+        @if (basketItems.length > 0) {
+          <div class="cart-grid">
+            <div class="cart-items-section">
+              <h2>Cart Items ({{ getTotalItems() }} items)</h2>
+
+              <div class="cart-items">
+                @for (item of basketItems; track getProductId(item)) {
+                  <div class="cart-item">
+                    <div class="cart-item-image">
+                      @if (item.product?.image) {
+                        <img
+                          [src]="item.product?.image"
+                          [alt]="item.product?.name || 'Cart item image'"
+                          onerror="this.src = '/assets/placeholder.jpg'"
+                        />
+                      } @else {
+                        <div class="no-image">No Image</div>
+                      }
+                    </div>
+
+                    <div class="item-details">
+                      <div class="item-name">
+                        {{ item.product?.name || 'Unknown Item' }}
+                      </div>
+                      <div class="quantity-controls">
+                        <button type="button" (click)="changeQuantity(item, item.quantity - 1)">
+                          -
+                        </button>
+                        <strong>{{ item.quantity }}</strong>
+                        <button type="button" (click)="changeQuantity(item, item.quantity + 1)">
+                          +
+                        </button>
+                      </div>
+                      <div class="item-unit-price">
+                        Unit Price: <strong>{{ item.price }} ₾</strong>
+                      </div>
+                    </div>
+
+                    <div class="item-price">{{ (item.price * item.quantity).toFixed(2) }} ₾</div>
+
+                    <button
+                      (click)="removeItem(getProductId(item))"
+                      class="btn-remove"
+                      [disabled]="deletingProductId === getProductId(item)"
+                    >
+                      {{ deletingProductId === getProductId(item) ? 'Removing...' : 'Remove' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="order-summary">
+              <div class="summary-box">
+                <h2>Order Summary</h2>
+
+                <div class="summary-row">
+                  <span>Number of Items:</span>
+                  <span>{{ getTotalItems() }}</span>
+                </div>
+
+                <div class="summary-row">
+                  <span>Subtotal:</span>
+                  <span>{{ getTotal().toFixed(2) }} ₾</span>
+                </div>
+
+                <div class="summary-row">
+                  <span>Delivery Fee:</span>
+                  <span>2.00 ₾</span>
+                </div>
+
+                <div class="summary-row">
+                  <span>Tax:</span>
+                  <span>{{ (getTotal() * 0.18).toFixed(2) }} ₾</span>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="summary-total">
+                  <span>Total:</span>
+                  <span class="total-amount">
+                    {{ (getTotal() + 2 + getTotal() * 0.18).toFixed(2) }} ₾
+                  </span>
+                </div>
+
+                <button (click)="placeOrder()" class="btn-order">Place Order</button>
+                <button type="button" (click)="clearCart()" class="btn-clear-cart">
+                  Clear Cart
+                </button>
+
+                <button routerLink="/products" class="btn-continue">Continue Shopping</button>
+              </div>
+
+              @if (showCheckoutForm) {
+                <form class="checkout-form" (ngSubmit)="completeOrder()">
+                  <div class="checkout-header">
+                    <h2>Payment</h2>
+                    <p>Enter card details to complete the order.</p>
+                  </div>
+
+                  @if (checkoutErrorMessage) {
+                    <div class="checkout-error">
+                      {{ checkoutErrorMessage }}
+                    </div>
+                  }
+
+                  <div class="checkout-section">
+                    <h3>Card Details</h3>
+                    <div class="checkout-grid">
+                      <div class="checkout-field checkout-field-wide">
+                        <label for="cardHolder">Card Holder</label>
+                        <input
+                          id="cardHolder"
+                          type="text"
+                          name="cardHolder"
+                          [(ngModel)]="checkoutData.cardHolder"
+                          placeholder="Name on card"
+                          autocomplete="cc-name"
+                        />
+                      </div>
+
+                      <div class="checkout-field checkout-field-wide">
+                        <label for="cardNumber">Card Number</label>
+                        <input
+                          id="cardNumber"
+                          type="text"
+                          name="cardNumber"
+                          [(ngModel)]="checkoutData.cardNumber"
+                          placeholder="0000 0000 0000 0000"
+                          inputmode="numeric"
+                          autocomplete="cc-number"
+                        />
+                      </div>
+
+                      <div class="checkout-field">
+                        <label for="expiry">Expiry</label>
+                        <input
+                          id="expiry"
+                          type="text"
+                          name="expiry"
+                          [(ngModel)]="checkoutData.expiry"
+                          placeholder="MM/YY"
+                          autocomplete="cc-exp"
+                        />
+                      </div>
+
+                      <div class="checkout-field">
+                        <label for="cvc">CVC</label>
+                        <input
+                          id="cvc"
+                          type="text"
+                          name="cvc"
+                          [(ngModel)]="checkoutData.cvc"
+                          placeholder="123"
+                          inputmode="numeric"
+                          autocomplete="cc-csc"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn-order">Buy Now</button>
+                </form>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 My Restaurant. All rights reserved.</p>
+  </footer>
+</div>

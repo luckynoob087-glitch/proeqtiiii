@@ -1,0 +1,144 @@
+<div class="products-page">
+  <app-header />
+
+  @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Main Content -->
+  <div class="container">
+    <h1>Our Menu</h1>
+
+    <div class="layout">
+      <!-- Filters Section (Left Side) -->
+      <aside class="filters-section">
+        <h2>Filters</h2>
+
+        <!-- Category Filter -->
+        <div class="filter-group">
+          <label>Category:</label>
+          <select
+            [ngModel]="selectedCategoryId"
+            (ngModelChange)="selectedCategoryId = $event; applyFilters()"
+            class="filter-select"
+          >
+            <option [ngValue]="null">All Categories</option>
+            @for (category of categories; track category.id) {
+              <option [ngValue]="category.id">
+                {{ category.name }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <!-- Vegetarian Filter -->
+        <div class="filter-group">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              [ngModel]="filterVegeterian"
+              (ngModelChange)="filterVegeterian = $event; applyFilters()"
+            />
+            <span>Vegetarian Only</span>
+          </label>
+        </div>
+
+        <!-- Nuts Allergen Filter -->
+        <div class="filter-group">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              [ngModel]="filterNuts"
+              (ngModelChange)="filterNuts = $event; applyFilters()"
+            />
+            <span>Contains Nuts</span>
+          </label>
+        </div>
+
+        <!-- Spiciness Filter -->
+        <div class="filter-group">
+          <label>Spiciness Level: {{ filterSpiciness }}</label>
+          <input
+            type="range"
+            min="0"
+            max="5"
+            [ngModel]="filterSpiciness"
+            (ngModelChange)="filterSpiciness = $event; applyFilters()"
+            class="filter-range"
+          />
+        </div>
+
+        <!-- Clear Filters Button -->
+        <button (click)="clearFilters()" class="btn-clear">Clear Filters</button>
+      </aside>
+
+      <!-- Products Section (Right Side) -->
+      <section class="products-section">
+        <!-- Loading State -->
+        @if (isLoading) {
+          <div class="loading-state">
+            <p>Loading menu items...</p>
+          </div>
+        }
+
+        @if (errorMessage && !isLoading) {
+          <div class="error-state">
+            <p>{{ errorMessage }}</p>
+            <button (click)="loadAllData()" class="btn-retry">Try Again</button>
+          </div>
+        }
+
+        @if (!isLoading && !errorMessage) {
+          <div class="products-grid">
+            @for (product of allProducts; track product.id) {
+              <div class="product-card">
+                <div class="product-image">
+                  @if (product.image) {
+                    <img
+                      [src]="product.image"
+                      [alt]="product.name || 'Product image'"
+                      onerror="this.src = '/assets/placeholder.jpg'"
+                    />
+                  } @else {
+                    <div class="no-image">No Image</div>
+                  }
+                </div>
+
+                <div class="product-info">
+                  <h3>{{ product.name }}</h3>
+
+                  <div class="product-tags">
+                    @if (product.vegeterian) {
+                      <span class="tag tag-vegetarian"> Vegetarian </span>
+                    }
+                    @if (product.nuts) {
+                      <span class="tag tag-nuts"> Nuts </span>
+                    }
+                    @if (product.spiciness > 0) {
+                      <span class="tag tag-spicy"> Spicy ({{ product.spiciness }}/5) </span>
+                    }
+                  </div>
+
+                  <div class="product-price">{{ product.price }} ₾</div>
+
+                  <button (click)="addToBasket(product)" class="btn-add-to-cart">
+                    Add to Cart
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (!isLoading && !errorMessage && allProducts.length === 0) {
+          <div class="no-products">
+            <p>No items found with your selected filters.</p>
+            <p>Try changing your filters!</p>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</div>
